@@ -7,43 +7,20 @@ def apply_crystal_style():
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Jura:wght@500;700&display=swap');
 
-        /* 1. The Original Sky-to-City Gradient Background */
+        /* 1. The city (styles/city.js) is drawn behind the app; this gradient shows if it can't run */
+        html { background: transparent !important; }
+        body { background: linear-gradient(180deg, #03040d 0%, #0a1030 35%, #251447 70%, #1b0f2e 100%) fixed !important; }
         .stApp {
-            background: linear-gradient(180deg, #121A3B 0%, #305A8A 35%, #7FFFD4 75%, #E6E6FA 100%) !important;
+            background: transparent !important;
             font-family: 'Jura', sans-serif;
             color: #E0FFFF;
         }
+        [data-testid="stHeader"] { background: transparent !important; }
+        section[data-testid="stSidebar"] { background: rgba(6, 8, 24, 0.82) !important; }
 
-        /* 2. Original Floating Bokeh Orbs */
-        .stApp::before {
-            content: "";
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-image: 
-                radial-gradient(circle at 15% 45%, rgba(255, 153, 204, 0.4) 0%, transparent 80px),
-                radial-gradient(circle at 85% 65%, rgba(255, 255, 153, 0.25) 0%, transparent 100px),
-                radial-gradient(circle at 50% 80%, rgba(135, 206, 250, 0.5) 0%, transparent 120px),
-                radial-gradient(circle at 70% 30%, rgba(255, 153, 204, 0.3) 0%, transparent 90px),
-                radial-gradient(circle at 30% 75%, rgba(255, 255, 153, 0.3) 0%, transparent 70px);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* 3. Original Tiny Stars */
-        .stApp::after {
-            content: "";
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 40%;
-            background-image: 
-                radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0,0,0,0)),
-                radial-gradient(1px 1px at 90px 80px, #ffffff, rgba(0,0,0,0)),
-                radial-gradient(1.5px 1.5px at 150px 45px, rgba(255,255,255,0.8), rgba(0,0,0,0)),
-                radial-gradient(1px 1px at 250px 90px, #ffffff, rgba(0,0,0,0));
-            background-repeat: repeat;
-            background-size: 300px 150px;
-            pointer-events: none;
-            z-index: 0;
-            opacity: 0.6;
+        /* 2. The city's mount points take no room on the page */
+        [data-testid="stLayoutWrapper"]:has(> .st-key-city_mount), [data-testid="stLayoutWrapper"]:has(> .st-key-city_feed) {
+            position: absolute; width: 0; height: 0; overflow: hidden;
         }
 
         /* 4. Original Glass-Building Buttons (Applying to BOTH Link and Normal Buttons) */
@@ -52,8 +29,7 @@ def apply_crystal_style():
             flex-direction: column !important;
             align-items: center !important;
             justify-content: center !important;
-            background: rgba(255, 255, 255, 0.1) !important;
-            backdrop-filter: blur(8px) !important;
+            background: rgba(8, 12, 32, 0.66) !important;
             border: 1px solid rgba(255, 255, 255, 0.4) !important;
             border-bottom: 3px solid #7FFFD4 !important; /* Cyan building glow */
             border-radius: 4px !important;
@@ -69,7 +45,7 @@ def apply_crystal_style():
         /* Original Hover State: Magenta Glow */
         .stLinkButton a:hover, .stButton > button:hover {
             transform: translateY(-5px) !important;
-            background: rgba(255, 255, 255, 0.2) !important;
+            background: rgba(40, 24, 72, 0.8) !important;
             border-color: #FF99CC !important; 
             border-bottom: 3px solid #FF99CC !important;
             color: #FFFFFF !important;
@@ -100,8 +76,7 @@ def apply_crystal_style():
 
         /* 6. NEW: The HUD Table (Matching your Glassmorphism) */
         div[data-testid="stDataFrame"] {
-            background: rgba(18, 26, 59, 0.3) !important;
-            backdrop-filter: blur(12px) !important;
+            background: rgba(8, 12, 32, 0.8) !important;
             border: 1px solid rgba(127, 255, 212, 0.3) !important;
             border-radius: 8px !important;
         }
@@ -154,10 +129,9 @@ def apply_crystal_style():
         }
         @keyframes blink { 50% { opacity: 0.3; } }
 
-        /* 9. Glass panels and metric tiles: dark glass so text stays readable on the light horizon */
+        /* 9. Glass panels and metric tiles: dark glass so text stays readable over the city */
         [class*="st-key-panel_"] {
-            background: rgba(18, 26, 59, 0.55);
-            backdrop-filter: blur(12px);
+            background: rgba(8, 12, 32, 0.78);
             border: 1px solid rgba(127, 255, 212, 0.3);
             border-radius: 8px;
             padding: 18px 22px;
@@ -165,8 +139,7 @@ def apply_crystal_style():
         }
 
         div[data-testid="stMetric"], .crystal-tile {
-            background: rgba(18, 26, 59, 0.45);
-            backdrop-filter: blur(10px);
+            background: rgba(8, 12, 32, 0.7);
             border: 1px solid rgba(255, 255, 255, 0.3);
             border-bottom: 3px solid #7FFFD4;
             border-radius: 4px;

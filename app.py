@@ -1,5 +1,6 @@
 import streamlit as st
 
+from styles import background
 from styles.styles import apply_crystal_style
 
 apply_crystal_style()
@@ -23,5 +24,10 @@ pg = st.navigation(
     }
 )
 
+# The city behind every page, dimmer where there are tables to read
+background.mount(dim=pg != home_page)
+
 # Run the app
 pg.run()
+
+background.feed()

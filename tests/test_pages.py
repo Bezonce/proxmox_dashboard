@@ -5,6 +5,7 @@ from streamlit.testing.v1 import AppTest
 
 from services import health, media, pihole, proxmox, torrent
 from services.registry import SERVICES
+from styles import background
 from tests import fixtures
 
 PAGES = ["pages/home.py", "pages/server.py", "pages/media.py", "pages/network.py"]
@@ -29,7 +30,8 @@ def _patch(monkeypatch, healthy: bool):
         result = (data, None) if healthy else (None, "timed out")
         monkeypatch.setattr(module, name, lambda result=result: result)
     state = (health.UP, "online") if healthy else (health.DOWN, "unreachable")
-    monkeypatch.setattr(health, "check_all", lambda: {svc.key: state for svc in SERVICES})
+    for module in (health, background):  # background is imported once and keeps its own reference
+        monkeypatch.setattr(module, "check_all", lambda: {svc.key: state for svc in SERVICES})
 
 
 def _run(page: str) -> AppTest:
@@ -71,3 +73,30 @@ def test_home_shows_torrent_disk(monkeypatch):
     app = _run("pages/home.py")
     html = "".join(block.body for block in app.markdown)
     assert "2.4 TB free" in html and "64 torrents" in html
+
+
+@pytest.mark.parametrize("healthy", [True, False])
+def test_whole_app_renders_with_the_city(monkeypatch, healthy):
+    _patch(monkeypatch, healthy)
+    # AppTest mocks the Streamlit runtime, so v2 components can't render in it
+    mounted = []
+    for name in ("_city", "_control"):
+        monkeypatch.setattr(background, name, lambda name=name, **kwargs: mounted.append((name, kwargs["key"])))
+    _run("app.py")
+    assert mounted == [("_city", "city"), ("_control", "city_control"), ("_city", "city_live")]
+
+
+def test_city_shows_live_data(monkeypatch):
+    _patch(monkeypatch, healthy=True)
+    state = background.city_state()
+    assert {tower["name"]: tower["on"] for tower in state["towers"]} == {"pihole": True, "jellyfin": True, "openvpn": False}
+    assert state["traffic"] == 2
+    assert state["playing"] == ["Show S01E01 Pilot"]
+    assert state["down"] == []
+
+
+def test_city_keeps_unknown_apart_from_empty(monkeypatch):
+    _patch(monkeypatch, healthy=False)
+    state = background.city_state()
+    assert state["towers"] is None and state["traffic"] is None and state["playing"] is None
+    assert len(state["down"]) == len(SERVICES)

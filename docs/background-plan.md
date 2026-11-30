@@ -1,6 +1,8 @@
 # Plan: living cyberpunk city background
 
-Status: **idea, nothing built yet.** Decisions to make are at the end.
+Status: **first version of all six steps is on branch `cyberpunk-background`**, not merged or deployed.
+Built with the recommended answers: style A with B's alerts, live data, all pages (dimmer outside
+Home), PC first, full red alert. Still to check: the deployed site through Caddy, a real phone.
 
 ## Goal
 
