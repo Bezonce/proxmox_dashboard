@@ -78,7 +78,9 @@ def test_formatting():
 def test_every_service_is_in_a_group():
     assert {svc.group for svc in registry.SERVICES} <= set(registry.GROUPS)
     media = [svc.key for svc in registry.SERVICES if svc.group == registry.MEDIA]
-    assert media[:5] == ["jellyfin", "immich", "books", "jellyseerr", "camera"]
+    assert media == ["jellyfin", "immich", "books", "jellyseerr", "camera"]
+    tools = [svc.key for svc in registry.SERVICES if svc.group == registry.TOOLS]
+    assert tools == ["finance", "collage", "network"]
 
 
 def test_file_links_are_hidden(monkeypatch):
@@ -89,7 +91,7 @@ def test_file_links_are_hidden(monkeypatch):
         assert "folders" not in [svc.key for svc in importlib.reload(registry).SERVICES]
         monkeypatch.setenv("TORRENT_FOLDERS_LINK", "http://files.home.arpa")
         infra = [svc.key for svc in importlib.reload(registry).SERVICES if svc.group == registry.INFRA]
-        assert infra == ["nas", "proxmox", "folders", "pihole"]
+        assert infra == ["nas", "proxmox", "folders", "pihole", "torrent"]
     finally:
         monkeypatch.undo()
         importlib.reload(registry)  # leave the module as the other tests expect it

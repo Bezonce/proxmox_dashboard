@@ -39,21 +39,33 @@ def torrent_disk():
     )
 
 
+def service_button(svc, health):
+    state, detail = health.get(svc.key, ("unknown", ""))
+    with st.container(key=f"status_{state}_{svc.key}"):
+        st.link_button(label=f"{svc.icon} {svc.name}", url=svc.link, help=detail, width="stretch")
+
+
 @st.fragment(run_every="60s")
 def service_grid():
     health = check_all()
 
-    # --- Grid Layout: one column per group ---
-    columns = st.columns(len(GROUPS), gap="large")
-    for column, group in zip(columns, GROUPS):
+    # --- Grid layout: the first groups are columns, the last one is a full-width row below ---
+    *column_groups, row_group = GROUPS
+    for column, group in zip(st.columns(len(column_groups), gap="large"), column_groups):
         with column:
             label(group, center=True)
             for index, svc in enumerate(svc for svc in SERVICES if svc.group == group):
                 if index:
                     st.markdown("<br>", unsafe_allow_html=True)
-                state, detail = health.get(svc.key, ("unknown", ""))
-                with st.container(key=f"status_{state}_{svc.key}"):
-                    st.link_button(label=f"{svc.icon} {svc.name}", url=svc.link, help=detail, width="stretch")
+                service_button(svc, health)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    label(row_group, center=True)
+    row = [svc for svc in SERVICES if svc.group == row_group]
+    if row:
+        for column, svc in zip(st.columns(len(row), gap="large"), row):
+            with column:
+                service_button(svc, health)
 
     checked = [state for state, _ in health.values() if state in (UP, DOWN)]
     down = [svc.name for svc in SERVICES if health.get(svc.key, ("",))[0] == DOWN]

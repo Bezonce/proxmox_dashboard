@@ -58,7 +58,7 @@ class Service:
     key: str  # stable id: health lookups and CSS keys
     name: str  # label on the home grid
     icon: str  # glyph in front of the label
-    group: str  # column on the home grid, one of GROUPS
+    group: str  # section on the home grid, one of GROUPS
     link: str  # what the button opens
     health_url: str  # polled for up/down, "" = not checked
 
@@ -72,8 +72,8 @@ def _service(key: str, name: str, icon: str, group: str, link: str, health_url: 
 _qbittorrent = base_url(env("QBITTORRENT_NAME", "torrent.home.arpa"))
 _proxmox = proxmox_host()
 
-MEDIA, INFRA, ARR = "Media", "Infrastructure", "Arr stack"
-GROUPS = [MEDIA, INFRA, ARR]  # the home grid's columns, left to right
+MEDIA, INFRA, ARR, TOOLS = "Media", "Infrastructure", "Arr stack", "Tools"
+GROUPS = [MEDIA, TOOLS, ARR, INFRA]  # home grid: columns left to right, the last one is the row below
 
 # Links use the Caddy names (http://<name>.home.arpa); .env can override each one.
 # Order within a group = order in its column. A service without a web link is left out.
@@ -110,6 +110,10 @@ SERVICES = [
         _service("radarr", "Radarr", "◬", ARR, env("RADARR_LINK", "http://radarr.home.arpa"), f"{api_base('RADARR')}/ping"),
         _service("sonarr", "Sonarr", "◐", ARR, env("SONARR_LINK", "http://sonarr.home.arpa"), f"{api_base('SONARR')}/ping"),
         _service("prowlarr", "Prowlarr", "✥", ARR, env("PROWLARR_LINK", "http://prowlarr.home.arpa"), f"{api_base('PROWLARR')}/ping"),
+        # --- Tools (Photolab, CT 118, is left out: it's only for one-off data cleaning)
+        _service("finance", "Finance", "◇", TOOLS, env("FINANCE_LINK", "http://finance.home.arpa")),  # CT 120
+        _service("collage", "Collage", "▦", TOOLS, env("COLLAGE_LINK", "http://collage.home.arpa")),  # CT 119
+        _service("network", "Network", "⊕", TOOLS, env("NETMON_LINK", "http://net.home.arpa")),  # CT 106
     )
     if svc.link.startswith(("http://", "https://"))
 ]
