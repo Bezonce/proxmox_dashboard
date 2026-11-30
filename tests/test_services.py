@@ -83,6 +83,12 @@ def test_every_service_is_in_a_group():
     assert tools == ["finance", "collage", "network"]
 
 
+def test_container_health_checks_do_not_need_local_dns():
+    # The dashboard container can't resolve *.home.arpa, so a check by name always looks down
+    for key in ("books", "finance", "collage", "network"):
+        assert registry.service(key).health_url.startswith("http://192.168.0.")
+
+
 def test_file_links_are_hidden(monkeypatch):
     import importlib
 

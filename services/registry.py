@@ -21,6 +21,11 @@ _API_DEFAULTS = {
     "JELLYSEERR": "http://192.168.0.114:5055",
     "IMMICH": "http://192.168.0.115:2283",
     "PIHOLE": "http://192.168.0.102",
+    # Only health-checked. By IP: the dashboard container's DNS can't resolve *.home.arpa
+    "BOOKS": "http://192.168.0.116:8083",
+    "FINANCE": "http://192.168.0.120",
+    "COLLAGE": "http://192.168.0.119:8080",
+    "NETMON": "http://192.168.0.106:8080",
 }
 
 
@@ -83,7 +88,7 @@ SERVICES = [
         # --- Media
         _service("jellyfin", "Jellyfin", "◈", MEDIA, env("MEDIA_LINK", "http://watch.home.arpa"), f"{api_base('JELLYFIN')}/health"),
         _service("immich", "Photos", "✺", MEDIA, env("IMMICH_LINK", "http://photos.home.arpa"), f"{api_base('IMMICH')}/api/server/ping"),
-        _service("books", "Books", "▤", MEDIA, env("BOOKS_LINK", "http://books.home.arpa")),  # Calibre-Web
+        _service("books", "Books", "▤", MEDIA, env("BOOKS_LINK", "http://books.home.arpa"), api_base("BOOKS")),  # Calibre-Web
         _service(
             "jellyseerr",
             "Requests",
@@ -111,9 +116,9 @@ SERVICES = [
         _service("sonarr", "Sonarr", "◐", ARR, env("SONARR_LINK", "http://sonarr.home.arpa"), f"{api_base('SONARR')}/ping"),
         _service("prowlarr", "Prowlarr", "✥", ARR, env("PROWLARR_LINK", "http://prowlarr.home.arpa"), f"{api_base('PROWLARR')}/ping"),
         # --- Tools (Photolab, CT 118, is left out: it's only for one-off data cleaning)
-        _service("finance", "Finance", "◇", TOOLS, env("FINANCE_LINK", "http://finance.home.arpa")),  # CT 120
-        _service("collage", "Collage", "▦", TOOLS, env("COLLAGE_LINK", "http://collage.home.arpa")),  # CT 119
-        _service("network", "Network", "⊕", TOOLS, env("NETMON_LINK", "http://net.home.arpa")),  # CT 106
+        _service("finance", "Finance", "◇", TOOLS, env("FINANCE_LINK", "http://finance.home.arpa"), api_base("FINANCE")),  # CT 120
+        _service("collage", "Collage", "▦", TOOLS, env("COLLAGE_LINK", "http://collage.home.arpa"), api_base("COLLAGE")),  # CT 119
+        _service("network", "Network", "⊕", TOOLS, env("NETMON_LINK", "http://net.home.arpa"), api_base("NETMON")),  # CT 106
     )
     if svc.link.startswith(("http://", "https://"))
 ]
