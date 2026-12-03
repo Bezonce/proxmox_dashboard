@@ -20,7 +20,8 @@ My Take on a proxmox dashboard
 5. Role: PVEAuditor (This is "Read Only" — perfect for a dashboard).
 
 ## Configuration
-Copy `.env.example` to `.env` and fill it in. Every service is optional: one that is not
+Locally, copy `.env.example` to `.env` and fill it in. On the server the same names come
+from `/etc/dashboard/dashboard.env`, written by IdaLab. Every service is optional: one that is not
 configured or not reachable shows up as a single "offline" line, never as an error page.
 
 | Page | Shows | Needs |
@@ -42,3 +43,11 @@ pytest -q          # renders every page against sample data, no network needed
 ruff check --line-length 140 services styles tests
 ```
 CI (`.github/workflows/ci.yml`) runs the same checks on Python 3.13 on every push.
+
+## Deploy
+
+From your PC, after committing: `./deploy.sh` (on Windows in Git Bash; for the
+1Password SSH agent first `export SSH=/c/Windows/System32/OpenSSH/ssh.exe`). It sends the
+last commit to CT 108, installs `requirements.txt` into `/opt/dashboard/.venv`, installs
+`deploy/dashboard.service` and restarts it. `./deploy.sh --rollback` goes back one version.
+The container itself is prepared by IdaLab (`docs/apps.md` there).

@@ -1,0 +1,26 @@
+# Installed by deploy/install.sh. Settings and keys: /etc/dashboard/dashboard.env, written
+# by IdaLab from the secrets file on the Proxmox host.
+[Unit]
+Description=Home lab dashboard (http://main.home.arpa)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dashboard
+Group=dashboard
+WorkingDirectory=/opt/dashboard
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/dashboard/generated.env
+EnvironmentFile=-/etc/dashboard/dashboard.env
+ExecStart=/opt/dashboard/.venv/bin/streamlit run /opt/dashboard/app.py --server.port=8501 --server.address=0.0.0.0 --server.headless=true --browser.gatherUsageStats=false
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+# Streamlit keeps a little state in the user's home.
+ReadWritePaths=/var/lib/dashboard
+
+[Install]
+WantedBy=multi-user.target
